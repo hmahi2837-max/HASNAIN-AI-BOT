@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HASNAIN AI V2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap');
+  body{margin:0;height:100vh;background:#000;overflow:hidden;font-family:'Poppins',sans-serif;display:flex;justify-content:center;align-items:center}
+ .box{width:95%;max-width:600px;height:90vh;background:#0a0a0f;border-radius:30px;display:flex;flex-direction:column;box-shadow:0 0 50px var(--c1);transition:box-shadow 1s;position:relative;z-index:2}
+ .header{display:flex;align-items:center;gap:12px;padding:15px;border-bottom:1px solid #333}
+ .header img{width:50px;height:50px;border-radius:50%;border:3px solid var(--c1);object-fit:cover;transition:border 1s}
+ .header h1{font-size:20px;margin:0;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;transition:all 1s}
+ .chat{flex:1;overflow-y:auto;padding:15px}
+ .msg{margin:8px 0;padding:12px 16px;border-radius:18px;max-width:80%;line-height:1.5;animation:pop.3s}
+  @keyframes pop{from{transform:scale(.8);opacity:0}}
+ .user{background:#1e1e2f;margin-left:auto;color:#fff}
+ .ai{background:#111;color:#ddd;margin-right:auto}
+ .input{display:flex;padding:15px;gap:10px}
+  input{flex:1;padding:14px;border-radius:50px;border:1px solid #333;background:#1a1a25;color:#fff;outline:none;font-size:16px}
+  button{padding:14px 22px;border-radius:50px;border:0;background:linear-gradient(90deg,var(--c1),var(--c2));color:#000;font-weight:700;cursor:pointer;transition:all 1s}
+ .heart{position:fixed;bottom:-20px;font-size:20px;animation:rise 4s linear forwards;z-index:1;pointer-events:none}
+  @keyframes rise{to{transform:translateY(-110vh) scale(1.5);opacity:0}}
+  :root{--c1:#ff00ff;--c2:#00ffff}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+<div class="box">
+  <div class="header">
+    <!-- STEP 1: YAHAN APNI PIC KA LINK LAGAO -->
+    <img id="pfp" src="https://i.ibb.co/8gkX15M1/ic-launcher.png" alt="DP">
+    <h1>HASNAIN AI</h1>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="input">
+    <input id="in" placeholder="Bolo jani...">
+    <button onclick="send()">SEND</button>
+  </div>
+</div>
+<script>
+// STEP 2: SIRF YAHAN 1 BAAR KEY LAGAO
+const API_KEY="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";
+
+const chat=document.getElementById('chat');
+const inpt=document.getElementById('in');
+const root=document.documentElement;
+
+// Har second color + heart
+const colors=[['#ff0055','#00f5ff'],['#ff8a00','#e52e71'],['#7f00ff','#00d2ff'],['#ff00aa','#00ffaa']];
+let i=0;
+setInterval(()=>{
+  root.style.setProperty('--c1',colors[i][0]);
+  root.style.setProperty('--c2',colors[i][1]);
+  i=(i+1)%colors.length;
+  
+  // Heart banado
+  const h=document.createElement('div');
+  h.className='heart';
+  h.innerHTML='❤️';
+  h.style.left=Math.random()*100+'vw';
+  h.style.color=colors[i][0];
+  document.getElementById('hearts').appendChild(h);
+  setTimeout(()=>h.remove(),4000);
+},1000);
+
+chat.innerHTML=`<div class="msg ai">Salam Jani ❤️\nPehle upar apni pic ka link aur key lagao.</div>`;
+
+inpt.addEventListener('keypress',e=>{if(e.key==='Enter')send();});
+
+async function send(){
+  const t=inpt.value.trim();if(!t)return;
+  if(API_KEY==="PASTE_YOUR_GROQ_KEY_HERE"){alert("Bhai pehle KEY lagao");return;}
+  if(document.getElementById('pfp').src.includes("PASTE_YOUR_IMAGE_LINK_HERE")){alert("Bhai pehle apni PIC ka link lagao");return;}
+  chat.innerHTML+=`<div class="msg user">${t}</div>`; inpt.value='';
+  const load=addMsg('ai','...');
+  try{
+    const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+API_KEY},
+      body:JSON.stringify({model:"llama-3.1-8b-instant",messages:[{role:"system",content:"Sirf Roman Urdu me short funny jawab do."},{role:"user",content:t}]})
+    });
+    const d=await r.json(); document.getElementById(load).remove();
+    addMsg('ai',d.choices[0].message.content);
+  }catch(e){document.getElementById(load).remove(); addMsg('ai','Error: '+e.message);}
+  chat.scrollTop=chat.scrollHeight;
+}
+function addMsg(role,text){const id='m'+Date.now();chat.innerHTML+=`<div class="msg ${role}" id="${id}">${text}</div>`;return id;}
+</script>
+</body>
+</html>
